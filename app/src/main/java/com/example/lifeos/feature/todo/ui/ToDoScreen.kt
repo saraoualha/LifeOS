@@ -18,31 +18,26 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.lifeos.feature.todo.data.ToDoItem
 
-@Preview
 @Composable
-fun ToDoScreen() {
-    var sampleTodos by remember {
-        mutableStateOf(
-            listOf(
-                ToDoItem(1, "Buy groceries", "2026-07-06", false),
-                ToDoItem(2, "Finish Kotlin exercise", null, false),
-                ToDoItem(3, "Call mom", "2026-07-05", true)
-            )
-        )
-    }
+fun ToDoScreen(modifier: Modifier = Modifier, viewModel: ToDoViewModel) {
+
+    // This is how Compose listens to a 'FLOW'.
+    // 'collectAsState' converts the Flow into Compose state
+    val todos by viewModel.todos.collectAsState(initial = emptyList())
     var showAddDialog by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier
+        .fillMaxSize()
+        .padding(16.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -55,7 +50,7 @@ fun ToDoScreen() {
         }
 
         LazyColumn{
-            items(sampleTodos, key = {it.id}) { todo ->
+            items(todos, key = {it.id}) { todo ->
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -74,15 +69,9 @@ fun ToDoScreen() {
                         )
                         Checkbox(
                             checked = todo.isDone,
-                            onCheckedChange = { isChecked ->
-                                sampleTodos = sampleTodos.map {
-                                    if (it.id == todo.id) it.copy(isDone = isChecked) else it
-                                }
-                            }
+                            onCheckedChange = { viewModel.toggleDone(todo) }
                         )
-                        IconButton(onClick = {
-                            sampleTodos = sampleTodos.filter { it.id != todo.id }
-                        }) {
+                        IconButton(onClick = { viewModel.deleteTodo(todo) }) {
                             Icon(Icons.Filled.Delete, contentDescription = "Delete task.")
                         }
                     }
@@ -94,14 +83,8 @@ fun ToDoScreen() {
     if (showAddDialog){
         AddTaskDialog(
             onDismiss = { showAddDialog = false },
-            onConfirm = {title, dueDate ->
-                val newItem = ToDoItem(
-                    id = (sampleTodos.maxOfOrNull { it.id } ?: 0) + 1,
-                    title = title,
-                    dueDate = dueDate,
-                    isDone = false
-                )
-                sampleTodos = sampleTodos + newItem
+            onConfirm = { title, dueDate ->
+                viewModel.addTodo(title, dueDate)
                 showAddDialog = false
             }
         )

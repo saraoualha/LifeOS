@@ -37,7 +37,7 @@ fun AddTaskDialog(
                     onValueChange = { title = it },
                     placeholder = { Text("Task title") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(

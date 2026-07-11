@@ -46,45 +46,45 @@ fun ToDoScreen(modifier: Modifier = Modifier) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text(text = "My Tasks", style = MaterialTheme.typography.titleLarge)
             IconButton(onClick = { showAddDialog = true }) {
-                Icon(Icons.Filled.Add, contentDescription = "Add a new task... ")
+                Icon(Icons.Filled.Add, contentDescription = "Add a new task.")
             }
         }
-    }
 
-    LazyColumn(modifier = modifier) {
-        items(sampleTodos, key = {it.id}) { todo ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(8.dp)
-            ) {
-                Row(
+        LazyColumn{
+            items(sampleTodos, key = {it.id}) { todo ->
+                Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .padding(8.dp)
                 ) {
-                    Text(
-                        text = "${todo.title} — ${todo.dueDate ?: "No due date"}",
-                        modifier = Modifier.weight(1f)
-                    )
-                    Checkbox(
-                        checked = todo.isDone,
-                        onCheckedChange = { isChecked ->
-                            sampleTodos = sampleTodos.map {
-                                if (it.id == todo.id) it.copy(isDone = isChecked) else it
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "${todo.title} — ${todo.dueDate ?: "No due date"}",
+                            modifier = Modifier.weight(1f)
+                        )
+                        Checkbox(
+                            checked = todo.isDone,
+                            onCheckedChange = { isChecked ->
+                                sampleTodos = sampleTodos.map {
+                                    if (it.id == todo.id) it.copy(isDone = isChecked) else it
+                                }
                             }
+                        )
+                        IconButton(onClick = {
+                            sampleTodos = sampleTodos.filter { it.id != todo.id }
+                        }) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Delete task.")
                         }
-                    )
-                    IconButton(onClick = {
-                        sampleTodos = sampleTodos.filter { it.id != todo.id }
-                    }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Delete task.")
                     }
                 }
             }

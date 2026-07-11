@@ -30,7 +30,7 @@ import com.example.lifeos.feature.todo.data.ToDoItem
 
 @Preview
 @Composable
-fun ToDoScreen(modifier: Modifier = Modifier) {
+fun ToDoScreen() {
     var sampleTodos by remember {
         mutableStateOf(
             listOf(

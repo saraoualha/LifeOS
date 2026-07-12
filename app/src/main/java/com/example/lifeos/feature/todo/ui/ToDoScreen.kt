@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -68,83 +69,102 @@ fun ToDoScreen(viewModel: ToDoViewModel) {
                 Icon(Icons.Filled.Add, contentDescription = "Add a new task.")
             }
         }
-
-        LazyColumn {
-            categoryOrder.forEach { category ->
-                val itemsInCategory = groupedTodos[category]
-                if (!itemsInCategory.isNullOrEmpty()) {
-                    // Check is this section is currently collapsed.
-                    val isCollapsed = category in collapsedCategories
-                    item {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp)
-                                .clickable {
-                                    collapsedCategories = if (isCollapsed) {
-                                        collapsedCategories - category
-                                    } else {
-                                        collapsedCategories + category
-                                    }
-                                }
-                        ) {
-                            Icon(
-                                imageVector = if (isCollapsed) Icons.Filled.KeyboardArrowRight
-                                else Icons.Filled.KeyboardArrowDown,
-                                contentDescription = if (isCollapsed) "Expand" else "Collapse"
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = category,
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(8.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            HorizontalDivider(
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                    // If this section is collapsed don't show it.
-                    if (!isCollapsed) {
-                        items(itemsInCategory, key = { it.id }) { todo ->
-                            Card(
+        if (todos.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = 64.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "No tasks yet",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Tap + to add your first task",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        } else {
+            LazyColumn {
+                categoryOrder.forEach { category ->
+                    val itemsInCategory = groupedTodos[category]
+                    if (!itemsInCategory.isNullOrEmpty()) {
+                        // Check is this section is currently collapsed.
+                        val isCollapsed = category in collapsedCategories
+                        item {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(8.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .combinedClickable(
-                                                onClick = { /* todo add a description to the task */ },
-                                                onLongClick = { editingTodo = todo }
-                                            )) {
-                                        Text(text = todo.title)
-                                        todo.dueDate?.let {
-                                            Text(
-                                                text = it.toString(),
-                                                style = MaterialTheme.typography.labelMedium
-                                            )
+                                    .padding(vertical = 8.dp)
+                                    .clickable {
+                                        collapsedCategories = if (isCollapsed) {
+                                            collapsedCategories - category
+                                        } else {
+                                            collapsedCategories + category
                                         }
                                     }
-                                    Checkbox(
-                                        checked = todo.isDone,
-                                        onCheckedChange = { viewModel.toggleDone(todo) }
-                                    )
-                                    IconButton(onClick = { viewModel.deleteTodo(todo) }) {
-                                        Icon(
-                                            Icons.Filled.Delete,
-                                            contentDescription = "Delete task."
+                            ) {
+                                Icon(
+                                    imageVector = if (isCollapsed) Icons.Filled.KeyboardArrowRight
+                                    else Icons.Filled.KeyboardArrowDown,
+                                    contentDescription = if (isCollapsed) "Expand" else "Collapse"
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = category,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.padding(8.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                HorizontalDivider(
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                        // If this section is collapsed don't show it.
+                        if (!isCollapsed) {
+                            items(itemsInCategory, key = { it.id }) { todo ->
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(8.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .combinedClickable(
+                                                    onClick = { /* todo add a description to the task */ },
+                                                    onLongClick = { editingTodo = todo }
+                                                )) {
+                                            Text(text = todo.title)
+                                            todo.dueDate?.let {
+                                                Text(
+                                                    text = it.toString(),
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+                                        }
+                                        Checkbox(
+                                            checked = todo.isDone,
+                                            onCheckedChange = { viewModel.toggleDone(todo) }
                                         )
+                                        // todo remove this and add swipe to delete func.
+                                        IconButton(onClick = { viewModel.deleteTodo(todo) }) {
+                                            Icon(
+                                                Icons.Filled.Delete,
+                                                contentDescription = "Delete task."
+                                            )
+                                        }
                                     }
                                 }
                             }

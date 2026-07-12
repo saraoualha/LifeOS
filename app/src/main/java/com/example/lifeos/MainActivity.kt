@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val database = LifeOSDatabase.getInstance(applicationContext)
-        val todoViewModel = ToDoViewModelFactory(database.ToDoDao())
+        val todoViewModel = ToDoViewModelFactory(database.todoDao())
 
         setContent {
             LifeOsTheme {

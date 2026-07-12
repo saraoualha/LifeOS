@@ -4,14 +4,16 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import com.example.lifeos.feature.todo.data.ToDoDao
 import com.example.lifeos.feature.todo.data.ToDoItem
 
 @Database(entities = [ToDoItem::class], version = 1)
+@TypeConverters(Converters::class)
 abstract class LifeOSDatabase : RoomDatabase() {
 
     // How the rest of the gets access to the DAO.
-    abstract fun ToDoDao(): ToDoDao
+    abstract fun todoDao(): ToDoDao
 
     companion object {
         // This annotation makes sure that the changes are immediately visible across threads.

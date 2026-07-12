@@ -1,6 +1,7 @@
 package com.example.lifeos.feature.todo.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.lifeos.feature.todo.data.ToDoItem
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ToDoScreen(modifier: Modifier = Modifier, viewModel: ToDoViewModel) {
 
@@ -68,12 +70,21 @@ fun ToDoScreen(modifier: Modifier = Modifier, viewModel: ToDoViewModel) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            text = "${todo.title} — ${todo.dueDate ?: "No due date"}",
+                        Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .clickable(onClick = { editingTodo = todo })
-                        )
+                                .combinedClickable(
+                                    onClick = { /* todo add a description  to the task */ },
+                                    onLongClick = { editingTodo = todo }
+                                )) {
+                            Text(text = todo.title)
+                            todo.dueDate?.let {
+                                Text(
+                                    text = it.toString(),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                        }
                         Checkbox(
                             checked = todo.isDone,
                             onCheckedChange = { viewModel.toggleDone(todo) }
@@ -100,7 +111,7 @@ fun ToDoScreen(modifier: Modifier = Modifier, viewModel: ToDoViewModel) {
     editingTodo?.let { todo ->
         AddTaskDialog(
             initialTitle = todo.title,
-            initialDueDate = todo.dueDate ?: "",
+            initialDueDate = todo.dueDate,
             onDismiss = { editingTodo = null },
             onConfirm = { title, dueDate ->
                 viewModel.editTodo(todo, title, dueDate)

@@ -7,6 +7,7 @@ import com.example.lifeos.feature.todo.data.ToDoDao
 import com.example.lifeos.feature.todo.data.ToDoItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class ToDoViewModel(private val dao: ToDoDao) : ViewModel() {
 
@@ -14,19 +15,13 @@ class ToDoViewModel(private val dao: ToDoDao) : ViewModel() {
     val todos: Flow<List<ToDoItem>> = dao.getAllTodos()
 
     // Direct call to our Room DAO.
-    fun addTodo(title: String, dueDate: String?) {
+    fun addTodo(title: String, dueDate: LocalDate?) {
         viewModelScope.launch {
-            dao.insertTodo(
-                ToDoItem(
-                    title = title,
-                    dueDate = dueDate,
-                    isDone = false
-                )
-            )
+            dao.insertTodo(ToDoItem(title = title, dueDate = dueDate, isDone = false))
         }
     }
 
-    fun editTodo(todo: ToDoItem, newTitle: String, newDueDate: String?){
+    fun editTodo(todo: ToDoItem, newTitle: String, newDueDate: LocalDate?){
         viewModelScope.launch {
             dao.updateTodo(todo.copy(title = newTitle, dueDate = newDueDate))
         }

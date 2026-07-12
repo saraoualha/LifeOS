@@ -1,6 +1,7 @@
 package com.example.lifeos.feature.todo.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
@@ -48,6 +51,7 @@ fun ToDoScreen(viewModel: ToDoViewModel) {
 
     var showAddDialog by remember { mutableStateOf(false) }
     var editingTodo by remember { mutableStateOf<ToDoItem?>(null) }
+    var collapsedCategories by remember { mutableStateOf(setOf<String>()) }
 
     Column(
         Modifier
@@ -69,13 +73,28 @@ fun ToDoScreen(viewModel: ToDoViewModel) {
             categoryOrder.forEach { category ->
                 val itemsInCategory = groupedTodos[category]
                 if (!itemsInCategory.isNullOrEmpty()) {
+                    // Check is this section is currently collapsed.
+                    val isCollapsed = category in collapsedCategories
                     item {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 8.dp)
+                                .clickable {
+                                    collapsedCategories = if (isCollapsed) {
+                                        collapsedCategories - category
+                                    } else {
+                                        collapsedCategories + category
+                                    }
+                                }
                         ) {
+                            Icon(
+                                imageVector = if (isCollapsed) Icons.Filled.KeyboardArrowRight
+                                else Icons.Filled.KeyboardArrowDown,
+                                contentDescription = if (isCollapsed) "Expand" else "Collapse"
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = category,
                                 style = MaterialTheme.typography.titleMedium,
@@ -87,40 +106,46 @@ fun ToDoScreen(viewModel: ToDoViewModel) {
                             )
                         }
                     }
-                    items(itemsInCategory, key = { it.id }) { todo ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(8.dp)
-                        ) {
-                            Row(
+                    // If this section is collapsed don't show it.
+                    if (!isCollapsed) {
+                        items(itemsInCategory, key = { it.id }) { todo ->
+                            Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                    .padding(8.dp)
                             ) {
-                                Column(
+                                Row(
                                     modifier = Modifier
-                                        .weight(1f)
-                                        .combinedClickable(
-                                            onClick = { /* todo add a description  to the task */ },
-                                            onLongClick = { editingTodo = todo }
-                                        )) {
-                                    Text(text = todo.title)
-                                    todo.dueDate?.let {
-                                        Text(
-                                            text = it.toString(),
-                                            style = MaterialTheme.typography.labelMedium
+                                        .fillMaxWidth()
+                                        .padding(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .combinedClickable(
+                                                onClick = { /* todo add a description to the task */ },
+                                                onLongClick = { editingTodo = todo }
+                                            )) {
+                                        Text(text = todo.title)
+                                        todo.dueDate?.let {
+                                            Text(
+                                                text = it.toString(),
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                        }
+                                    }
+                                    Checkbox(
+                                        checked = todo.isDone,
+                                        onCheckedChange = { viewModel.toggleDone(todo) }
+                                    )
+                                    IconButton(onClick = { viewModel.deleteTodo(todo) }) {
+                                        Icon(
+                                            Icons.Filled.Delete,
+                                            contentDescription = "Delete task."
                                         )
                                     }
-                                }
-                                Checkbox(
-                                    checked = todo.isDone,
-                                    onCheckedChange = { viewModel.toggleDone(todo) }
-                                )
-                                IconButton(onClick = { viewModel.deleteTodo(todo) }) {
-                                    Icon(Icons.Filled.Delete, contentDescription = "Delete task.")
                                 }
                             }
                         }

@@ -5,15 +5,19 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.example.lifeos.feature.habits.data.Habit
+import com.example.lifeos.feature.habits.data.HabitDao
+import com.example.lifeos.feature.habits.data.HabitLog
 import com.example.lifeos.feature.todo.data.ToDoDao
 import com.example.lifeos.feature.todo.data.ToDoItem
 
-@Database(entities = [ToDoItem::class], version = 1)
+@Database(entities = [ToDoItem::class, Habit::class, HabitLog::class], version = 2)
 @TypeConverters(Converters::class)
 abstract class LifeOSDatabase : RoomDatabase() {
 
-    // How the rest of the gets access to the DAO.
+    // How the rest of app the gets access to the DAO.
     abstract fun todoDao(): ToDoDao
+    abstract fun habitDao(): HabitDao
 
     companion object {
         // This annotation makes sure that the changes are immediately visible across threads.

@@ -26,6 +26,12 @@ class ToDoViewModel(private val dao: ToDoDao) : ViewModel() {
         }
     }
 
+    fun editTodo(todo: ToDoItem, newTitle: String, newDueDate: String?){
+        viewModelScope.launch {
+            dao.updateTodo(todo.copy(title = newTitle, dueDate = newDueDate))
+        }
+    }
+
     fun toggleDone(todo: ToDoItem) {
         viewModelScope.launch {
             dao.updateTodo(todo.copy(isDone = !todo.isDone))

@@ -1,5 +1,6 @@
 package com.example.lifeos.feature.todo.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.lifeos.feature.todo.data.ToDoItem
 
 @Composable
 fun ToDoScreen(modifier: Modifier = Modifier, viewModel: ToDoViewModel) {
@@ -34,10 +36,13 @@ fun ToDoScreen(modifier: Modifier = Modifier, viewModel: ToDoViewModel) {
     // 'collectAsState' converts the Flow into Compose state
     val todos by viewModel.todos.collectAsState(initial = emptyList())
     var showAddDialog by remember { mutableStateOf(false) }
+    var editingTodo by remember { mutableStateOf<ToDoItem?>(null) }
 
-    Column(Modifier
-        .fillMaxSize()
-        .padding(16.dp)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -49,8 +54,8 @@ fun ToDoScreen(modifier: Modifier = Modifier, viewModel: ToDoViewModel) {
             }
         }
 
-        LazyColumn{
-            items(todos, key = {it.id}) { todo ->
+        LazyColumn {
+            items(todos, key = { it.id }) { todo ->
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -65,7 +70,9 @@ fun ToDoScreen(modifier: Modifier = Modifier, viewModel: ToDoViewModel) {
                     ) {
                         Text(
                             text = "${todo.title} — ${todo.dueDate ?: "No due date"}",
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable(onClick = { editingTodo = todo })
                         )
                         Checkbox(
                             checked = todo.isDone,
@@ -80,12 +87,24 @@ fun ToDoScreen(modifier: Modifier = Modifier, viewModel: ToDoViewModel) {
         }
     }
 
-    if (showAddDialog){
+    if (showAddDialog) {
         AddTaskDialog(
             onDismiss = { showAddDialog = false },
             onConfirm = { title, dueDate ->
                 viewModel.addTodo(title, dueDate)
                 showAddDialog = false
+            }
+        )
+    }
+
+    editingTodo?.let { todo ->
+        AddTaskDialog(
+            initialTitle = todo.title,
+            initialDueDate = todo.dueDate ?: "",
+            onDismiss = { editingTodo = null },
+            onConfirm = { title, dueDate ->
+                viewModel.editTodo(todo, title, dueDate)
+                editingTodo = null
             }
         )
     }

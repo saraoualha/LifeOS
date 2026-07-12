@@ -20,15 +20,17 @@ import androidx.compose.ui.unit.dp
 //@Preview
 @Composable
 fun AddTaskDialog(
+    initialTitle: String = "",
+    initialDueDate: String = "",
     onDismiss: () -> Unit,
     onConfirm: (title: String, dueDate: String?) -> Unit
 ) {
-    var title by remember { mutableStateOf("") }
-    var dueDate by remember { mutableStateOf("") }
+    var title by remember { mutableStateOf(initialTitle) }
+    var dueDate by remember { mutableStateOf(initialDueDate) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New task") },
+        title = { Text(if (initialTitle.isBlank()) "New Task" else "Edit Task") },
         text = {
             Column {
                 OutlinedTextField(
@@ -42,7 +44,7 @@ fun AddTaskDialog(
                 OutlinedTextField(
                     value = dueDate,
                     onValueChange = { dueDate = it },
-                    placeholder = { Text("Due date (YYYY-MM-DD)") },
+                    placeholder = { Text("Due date (DD-MM-YYYY)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -55,7 +57,7 @@ fun AddTaskDialog(
                         onConfirm(title, dueDate.ifBlank { null })
                     }
                 }
-            ) { Text("Add") }
+            ) { Text(if (initialTitle.isBlank()) "Add" else "Save") }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Cancel") }

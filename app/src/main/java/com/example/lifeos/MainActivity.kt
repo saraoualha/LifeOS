@@ -29,7 +29,6 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val viewModel: ToDoViewModel = viewModel(factory = todoViewModel)
                     ToDoScreen(
-                        modifier = Modifier.padding(innerPadding),
                         viewModel = viewModel
                     )
                 }

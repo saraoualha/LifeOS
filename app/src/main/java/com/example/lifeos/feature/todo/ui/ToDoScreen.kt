@@ -5,9 +5,11 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -15,6 +17,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,11 +35,17 @@ import com.example.lifeos.feature.todo.data.ToDoItem
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ToDoScreen(modifier: Modifier = Modifier, viewModel: ToDoViewModel) {
+fun ToDoScreen(viewModel: ToDoViewModel) {
 
     // This is how Compose listens to a 'FLOW'.
-    // 'collectAsState' converts the Flow into Compose state
+    // 'collectAsState' converts the Flow into Compose state.
     val todos by viewModel.todos.collectAsState(initial = emptyList())
+    // Sort by date, push tasks with no due date to the end.
+    val groupedTodos = todos
+        .sortedWith(compareBy(nullsLast()) { it.dueDate })
+        .groupBy { viewModel.categorize(it.dueDate) }
+    val categoryOrder = listOf("Overdue", "Today", "Tomorrow", "This Week", "Later", "No due date")
+
     var showAddDialog by remember { mutableStateOf(false) }
     var editingTodo by remember { mutableStateOf<ToDoItem?>(null) }
 
@@ -57,40 +66,63 @@ fun ToDoScreen(modifier: Modifier = Modifier, viewModel: ToDoViewModel) {
         }
 
         LazyColumn {
-            items(todos, key = { it.id }) { todo ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(
+            categoryOrder.forEach { category ->
+                val itemsInCategory = groupedTodos[category]
+                if (!itemsInCategory.isNullOrEmpty()) {
+                    item {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
-                                .weight(1f)
-                                .combinedClickable(
-                                    onClick = { /* todo add a description  to the task */ },
-                                    onLongClick = { editingTodo = todo }
-                                )) {
-                            Text(text = todo.title)
-                            todo.dueDate?.let {
-                                Text(
-                                    text = it.toString(),
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            }
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp)
+                        ) {
+                            Text(
+                                text = category,
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(8.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            HorizontalDivider(
+                                modifier = Modifier.weight(1f)
+                            )
                         }
-                        Checkbox(
-                            checked = todo.isDone,
-                            onCheckedChange = { viewModel.toggleDone(todo) }
-                        )
-                        IconButton(onClick = { viewModel.deleteTodo(todo) }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete task.")
+                    }
+                    items(itemsInCategory, key = { it.id }) { todo ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .combinedClickable(
+                                            onClick = { /* todo add a description  to the task */ },
+                                            onLongClick = { editingTodo = todo }
+                                        )) {
+                                    Text(text = todo.title)
+                                    todo.dueDate?.let {
+                                        Text(
+                                            text = it.toString(),
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                }
+                                Checkbox(
+                                    checked = todo.isDone,
+                                    onCheckedChange = { viewModel.toggleDone(todo) }
+                                )
+                                IconButton(onClick = { viewModel.deleteTodo(todo) }) {
+                                    Icon(Icons.Filled.Delete, contentDescription = "Delete task.")
+                                }
+                            }
                         }
                     }
                 }

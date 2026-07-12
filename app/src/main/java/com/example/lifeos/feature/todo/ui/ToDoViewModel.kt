@@ -39,6 +39,18 @@ class ToDoViewModel(private val dao: ToDoDao) : ViewModel() {
         }
     }
 
+    fun categorize(date: LocalDate?): String {
+        if (date == null) return "No due date"
+        val today = LocalDate.now()
+        return when {
+            date.isEqual(today) -> "Today"
+            date.isEqual(today.plusDays(1)) -> "Tomorrow"
+            date.isBefore(today) -> "Overdue"
+            date.isBefore(today.plusWeeks(1)) -> "This Week"
+            else -> "Later"
+        }
+    }
+
 }
 
 // Helper that passes 'ToDoDao' to 'ToDoViewModel'.

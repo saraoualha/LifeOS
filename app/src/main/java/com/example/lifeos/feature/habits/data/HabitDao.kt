@@ -1,5 +1,6 @@
 package com.example.lifeos.feature.habits.data
 
+import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -8,6 +9,7 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
+@Dao
 interface HabitDao {
 
     @Query("SELECT * FROM habits ORDER BY id")

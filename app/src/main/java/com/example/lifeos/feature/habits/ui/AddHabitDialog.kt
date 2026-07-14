@@ -18,12 +18,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.lifeos.feature.habits.data.HabitType
 
-@Preview
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddHabitDialog(
@@ -75,6 +73,16 @@ fun AddHabitDialog(
                     }
                 }
 
+                if (type == HabitType.COUNT) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = targetText,
+                        onValueChange = { targetText = it },
+                        placeholder = { Text("Target (e.g. 8)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         },
         confirmButton = {
@@ -84,7 +92,7 @@ fun AddHabitDialog(
                     onConfirm(name, type, target)
                 }
             }) {
-                Text("Cancel")
+                Text("Add")
             }
         },
         dismissButton = {
@@ -93,5 +101,13 @@ fun AddHabitDialog(
             }
         }
 
+    )
+}
+@Preview
+@Composable
+fun AddHabitDialogPreview() {
+    AddHabitDialog(
+        onDismiss = {},
+        onConfirm = { _, _, _ -> }
     )
 }
